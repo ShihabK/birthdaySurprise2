@@ -94,8 +94,16 @@
   /* Step 3: Stranger Things */
   #step3 { position: relative; flex: 1; width: 100%; min-height: 440px; justify-content: center; align-items: center; }
   #st-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-  #st-cat { position: absolute; bottom: 32%; right: -90px; font-size: 54px; z-index: 4; transition: right 2.8s cubic-bezier(0.25,0.46,0.45,0.94); pointer-events: none; line-height: 1; }
-  #st-cat.walking { right: 22%; }
+  #st-cat { position: absolute; bottom: 7%; right: -90px; font-size: 54px; z-index: 4; transition: right 2.8s cubic-bezier(0.25,0.46,0.45,0.94); pointer-events: none; line-height: 1; }
+  #st-cat.walking { right: 8%; }
+  #st-cat-label {
+    position: absolute; bottom: 13%; left: 50%; transform: translateX(-50%);
+    z-index: 4; color: #fff; font-size: 14px; font-style: italic;
+    background: rgba(0,0,0,0.45); padding: 6px 16px; border-radius: 20px;
+    white-space: nowrap; pointer-events: none;
+    opacity: 0; transition: opacity 0.8s ease;
+  }
+  #st-cat-label.visible { opacity: 1; }
   #step3 .story-content { position: relative; z-index: 2; }
   #step3 .story-title { color: #ff7070; text-shadow: 0 0 18px rgba(255,40,40,0.7), 0 0 40px rgba(180,0,0,0.4); }
   #step3 .story-text { color: #c8b8d8; }
@@ -257,6 +265,7 @@
     <div class="story-step" id="step3">
       <canvas id="st-canvas"></canvas>
       <div id="st-cat">🐱</div>
+      <div id="st-cat-label"></div>
       <div class="story-content">
         <div class="story-icon">👻</div>
         <h2 class="story-title">Stranger Things obsessed</h2>
@@ -878,10 +887,16 @@ function startStrangerThings() {
   function triggerCat() {
     catOut = true;
     var cat = document.getElementById('st-cat');
+    var label = document.getElementById('st-cat-label');
     if (cat) cat.classList.add('walking');
+    if (label) {
+      label.textContent = 'your cat: not on my watch \uD83D\uDC3E';
+      label.classList.add('visible');
+    }
     setTimeout(function() {
       phase = 'saved';
       document.getElementById('step3').classList.add('st-saved');
+      if (label) label.textContent = 'crisis averted. you\u2019re safe now \uD83D\uDC9C';
     }, 3200);
   }
 
@@ -894,6 +909,8 @@ function startStrangerThings() {
       ctx.clearRect(0, 0, W, H);
       var cat = document.getElementById('st-cat');
       if (cat) cat.classList.remove('walking');
+      var label = document.getElementById('st-cat-label');
+      if (label) { label.classList.remove('visible'); label.textContent = ''; }
       document.getElementById('step3').classList.remove('st-saved');
       return;
     }
