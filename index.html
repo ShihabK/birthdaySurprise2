@@ -90,6 +90,33 @@
 
   /* Step 1: boba pearls */
   #step1 { position: relative; min-height: 320px; }
+
+  /* Step 3: Stranger Things */
+  #step3 { position: relative; flex: 1; width: 100%; min-height: 440px; justify-content: center; align-items: center; }
+  #st-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  #st-cat { position: absolute; bottom: 32%; right: -90px; font-size: 54px; z-index: 4; transition: right 2.8s cubic-bezier(0.25,0.46,0.45,0.94); pointer-events: none; line-height: 1; }
+  #st-cat.walking { right: 22%; }
+  #step3 .story-content { position: relative; z-index: 2; }
+  #step3 .story-title { color: #ff7070; text-shadow: 0 0 18px rgba(255,40,40,0.7), 0 0 40px rgba(180,0,0,0.4); }
+  #step3 .story-text { color: #c8b8d8; }
+  #step3 .story-icon { filter: drop-shadow(0 0 10px rgba(255,80,80,0.9)); }
+  #step3.st-saved .story-title { color: #4a2980; text-shadow: none; transition: color 1s ease, text-shadow 1s ease; }
+  #step3.st-saved .story-text { color: #6b4a9a; transition: color 1s ease; }
+  #step3.st-saved .story-icon { filter: none; transition: filter 1s ease; }
+
+  /* Step 4: Adventure */
+  #step4 { position: relative; flex: 1; width: 100%; min-height: 440px; justify-content: center; align-items: center; }
+  #sky-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  #step4 .story-content {
+    position: relative; z-index: 2;
+    opacity: 0; transition: opacity 1.4s ease;
+    background: rgba(255,255,255,0.72);
+    padding: 1.4rem 1.8rem; border-radius: 16px;
+    max-width: 400px;
+  }
+  #step4 .story-title { color: #3a2070; }
+  #step4 .story-text { color: #5a3890; }
+  #step4 .story-icon { filter: none; }
   #boba-canvas {
     position: absolute; bottom: 0; left: 0; width: 100%; height: 100%;
     pointer-events: none;
@@ -228,6 +255,8 @@
 
     <!-- STEP 3 -->
     <div class="story-step" id="step3">
+      <canvas id="st-canvas"></canvas>
+      <div id="st-cat">🐱</div>
       <div class="story-content">
         <div class="story-icon">👻</div>
         <h2 class="story-title">Stranger Things obsessed</h2>
@@ -237,7 +266,8 @@
 
     <!-- STEP 4 -->
     <div class="story-step" id="step4">
-      <div class="story-content">
+      <canvas id="sky-canvas"></canvas>
+      <div class="story-content" id="adventure-content">
         <div class="story-icon">✈️</div>
         <h2 class="story-title">Always chasing the next adventure</h2>
         <p class="story-text">Camera ready, heart open, bags (overpacked) by the door. You don't just go on trips — you <em>collect moments</em>. Every photo you take is proof that you know how to truly live. 🌍</p>
@@ -293,6 +323,9 @@ const totalSteps = 6;
 let currentStep = 0;
 let bobaStarted = false;
 let constellationStarted = false;
+var strangerStarted = false;
+var adventureStarted = false;
+var stEnterTime = 0;
 
 function initStars() {
   const c = document.getElementById('starsContainer');
@@ -343,6 +376,13 @@ function updateStory() {
   }
   if (currentStep === 1) {
     setTimeout(() => startBoba(), 200);
+  }
+  if (currentStep === 3) {
+    stEnterTime = Date.now();
+    setTimeout(function() { startStrangerThings(); }, 200);
+  }
+  if (currentStep === 4) {
+    setTimeout(function() { startAdventure(); }, 200);
   }
 }
 
@@ -690,10 +730,347 @@ function replay() {
   currentStep = 0;
   constellationStarted = false;
   bobaStarted = false;
+  strangerStarted = false;
+  adventureStarted = false;
   switchScreen('celebrate', 'cover');
 }
 
 initStars();
+
+/* ============================================================
+   STRANGER THINGS SLIDE (step 3)
+   ============================================================ */
+function startStrangerThings() {
+  if (strangerStarted) return;
+  strangerStarted = true;
+
+  var canvas = document.getElementById('st-canvas');
+  var step3  = document.getElementById('step3');
+  var W = step3.offsetWidth  || 540;
+  var H = step3.offsetHeight || 460;
+  canvas.width  = W;
+  canvas.height = H;
+  var ctx = canvas.getContext('2d');
+
+  /* --- spore particles --- */
+  var spores = [];
+  for (var i = 0; i < 50; i++) {
+    var inTop = i < 30;
+    spores.push({
+      x:  Math.random() * W,
+      y:  inTop ? Math.random() * H * 0.5 : H * 0.5 + Math.random() * H * 0.5,
+      r:  Math.random() * 1.8 + 0.6,
+      vy: inTop ? -(Math.random() * 0.35 + 0.15) : (Math.random() * 0.35 + 0.15),
+      vx: (Math.random() - 0.5) * 0.4,
+      a:  Math.random() * 0.55 + 0.2,
+      top: inTop
+    });
+  }
+
+  /* --- flickering lights --- */
+  var lightColors = [
+    {fill:'#ff5555',glow:'rgba(255,85,85,'},
+    {fill:'#ffcc44',glow:'rgba(255,200,68,'},
+    {fill:'#55ee55',glow:'rgba(85,238,85,'},
+    {fill:'#5599ff',glow:'rgba(85,153,255,'},
+    {fill:'#ff55ff',glow:'rgba(255,85,255,'},
+    {fill:'#55ffff',glow:'rgba(85,255,255,'}
+  ];
+  var lights = [];
+  var lCount = 10;
+  for (var i = 0; i < lCount; i++) {
+    var cs = lightColors[i % lightColors.length];
+    lights.push({
+      x: (i + 0.8) * W / (lCount + 1),
+      y: 28,
+      on: Math.random() > 0.25,
+      timer: Math.floor(Math.random() * 60),
+      rate: 30 + Math.floor(Math.random() * 90),
+      fill: cs.fill,
+      glow: cs.glow
+    });
+  }
+
+  /* --- vine bezier paths (Upside Down tendrils) --- */
+  var vines = [];
+  for (var v = 0; v < 7; v++) {
+    var sx = (v / 6) * W * 0.95 + W * 0.02;
+    var pts = [{x: sx, y: H}];
+    var cx = sx, cy = H;
+    for (var seg = 0; seg < 4; seg++) {
+      var nx = cx + (Math.random() - 0.5) * 80;
+      var ny = cy - (35 + Math.random() * 40);
+      pts.push({x: cx + (Math.random()-0.5)*40, y: cy - 15 + (Math.random()-0.5)*20});
+      pts.push({x: nx + (Math.random()-0.5)*35, y: ny + 10 + (Math.random()-0.5)*15});
+      pts.push({x: nx, y: ny});
+      cx = nx; cy = ny;
+    }
+    vines.push(pts);
+  }
+
+  var phase      = 'atmosphere';
+  var catOut     = false;
+  var savedAlpha = 0;
+  var running    = true;
+
+  function drawBg() {
+    ctx.fillStyle = '#070c17';
+    ctx.fillRect(0, 0, W, H * 0.52);
+    ctx.fillStyle = '#110202';
+    ctx.fillRect(0, H * 0.48, W, H * 0.52);
+    var blend = ctx.createLinearGradient(0, H*0.47, 0, H*0.53);
+    blend.addColorStop(0, '#070c17');
+    blend.addColorStop(1, '#110202');
+    ctx.fillStyle = blend;
+    ctx.fillRect(0, H*0.47, W, H*0.06);
+  }
+
+  function drawLights() {
+    /* wire */
+    ctx.strokeStyle = '#444';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, 28);
+    for (var i = 0; i < lights.length; i++) { ctx.lineTo(lights[i].x, lights[i].y); }
+    ctx.lineTo(W, 28);
+    ctx.stroke();
+    /* bulbs */
+    for (var i = 0; i < lights.length; i++) {
+      var l = lights[i];
+      l.timer--;
+      if (l.timer <= 0) { l.on = Math.random() > 0.22; l.timer = l.rate + Math.floor(Math.random()*40)-15; }
+      if (l.on) {
+        ctx.fillStyle = l.glow + '0.28)';
+        ctx.beginPath(); ctx.arc(l.x, l.y, 14, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.fillStyle = l.on ? l.fill : '#2a2a2a';
+      ctx.beginPath(); ctx.arc(l.x, l.y, 5, 0, Math.PI*2); ctx.fill();
+    }
+  }
+
+  function drawSpores() {
+    for (var i = 0; i < spores.length; i++) {
+      var s = spores[i];
+      s.x += s.vx; s.y += s.vy;
+      if (s.top && s.y < -4)      s.y = H * 0.5;
+      if (!s.top && s.y > H + 4)  s.y = H * 0.5;
+      if (s.x < -4) s.x = W + 4;
+      if (s.x > W + 4) s.x = -4;
+      ctx.fillStyle = s.top ? ('rgba(200,200,225,'+s.a+')') : ('rgba(190,70,70,'+s.a+')');
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fill();
+    }
+  }
+
+  function drawVines() {
+    ctx.strokeStyle = 'rgba(90,12,12,0.75)';
+    ctx.lineWidth = 2.2;
+    for (var v = 0; v < vines.length; v++) {
+      var pts = vines[v];
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (var p = 1; p+2 < pts.length; p += 3) {
+        ctx.bezierCurveTo(pts[p].x,pts[p].y, pts[p+1].x,pts[p+1].y, pts[p+2].x,pts[p+2].y);
+      }
+      ctx.stroke();
+    }
+  }
+
+  function triggerCat() {
+    catOut = true;
+    var cat = document.getElementById('st-cat');
+    if (cat) cat.classList.add('walking');
+    setTimeout(function() {
+      phase = 'saved';
+      document.getElementById('step3').classList.add('st-saved');
+    }, 3200);
+  }
+
+  function tick() {
+    if (!document.getElementById('step3').classList.contains('visible')) {
+      running = false;
+      strangerStarted = false;
+      catOut = false;
+      savedAlpha = 0;
+      ctx.clearRect(0, 0, W, H);
+      var cat = document.getElementById('st-cat');
+      if (cat) cat.classList.remove('walking');
+      document.getElementById('step3').classList.remove('st-saved');
+      return;
+    }
+    if (!running) return;
+
+    /* check 30-second timer */
+    if (phase === 'atmosphere' && !catOut && (Date.now() - stEnterTime >= 30000)) {
+      triggerCat();
+    }
+
+    ctx.clearRect(0, 0, W, H);
+    drawBg();
+    drawSpores();
+    drawLights();
+    drawVines();
+
+    if (phase === 'saved') {
+      savedAlpha = Math.min(0.88, savedAlpha + 0.009);
+      ctx.fillStyle = 'rgba(200,170,240,' + savedAlpha + ')';
+      ctx.fillRect(0, 0, W, H);
+      if (savedAlpha > 0.7) {
+        ctx.font = '30px serif';
+        ctx.globalAlpha = Math.min(1, (savedAlpha - 0.7) * 5);
+        ctx.fillText('\uD83D\uDC9C', W*0.12, H*0.18);
+        ctx.fillText('\uD83D\uDC9C', W*0.82, H*0.14);
+        ctx.fillText('\u2728', W*0.5,  H*0.12);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+}
+
+/* ============================================================
+   ADVENTURE SLIDE (step 4)
+   ============================================================ */
+function startAdventure() {
+  if (adventureStarted) return;
+  adventureStarted = true;
+
+  var canvas = document.getElementById('sky-canvas');
+  var step4  = document.getElementById('step4');
+  var W = step4.offsetWidth  || 540;
+  var H = step4.offsetHeight || 460;
+  canvas.width  = W;
+  canvas.height = H;
+  var ctx = canvas.getContext('2d');
+
+  /* --- clouds --- */
+  var clouds = [
+    {x: W*0.08, y: H*0.12, spd: 0.32, sc: 1.3},
+    {x: W*0.50, y: H*0.07, spd: 0.20, sc: 0.85},
+    {x: W*0.78, y: H*0.20, spd: 0.45, sc: 0.70},
+    {x: -100,   y: H*0.30, spd: 0.28, sc: 1.05}
+  ];
+
+  /* --- plane --- */
+  var planeX    = -90;
+  var planeY    = H * 0.30;
+  var planeSpd  = 4.5;
+  var bob       = 0;
+  var textShown = false;
+  var running   = true;
+
+  /* trail history */
+  var trail = [];
+
+  function drawSky() {
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0,   '#5eb8d8');
+    g.addColorStop(0.55,'#9fd4eb');
+    g.addColorStop(1,   '#cce8f5');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawCloud(cx, cy, sc) {
+    var r = 24 * sc;
+    ctx.fillStyle = 'rgba(255,255,255,0.90)';
+    var circles = [
+      [0, 0, r],
+      [r*0.9, r*0.15, r*0.78],
+      [-r*0.85, r*0.18, r*0.72],
+      [r*0.38, -r*0.52, r*0.65],
+      [-r*0.28, -r*0.44, r*0.60]
+    ];
+    for (var i = 0; i < circles.length; i++) {
+      ctx.beginPath();
+      ctx.arc(cx + circles[i][0], cy + circles[i][1], circles[i][2], 0, Math.PI*2);
+      ctx.fill();
+    }
+  }
+
+  function drawTrail() {
+    if (trail.length < 4) return;
+    for (var i = 1; i < trail.length; i++) {
+      var alpha = (i / trail.length) * 0.55;
+      ctx.strokeStyle = 'rgba(255,255,255,' + alpha + ')';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(trail[i-1].x, trail[i-1].y + 6);
+      ctx.lineTo(trail[i].x,   trail[i].y + 6);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(trail[i-1].x, trail[i-1].y + 11);
+      ctx.lineTo(trail[i].x,   trail[i].y + 11);
+      ctx.stroke();
+    }
+  }
+
+  function drawPlane(x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.font = '46px serif';
+    ctx.fillText('\u2708\uFE0F', -22, 16);
+    ctx.restore();
+  }
+
+  function tick() {
+    if (!document.getElementById('step4').classList.contains('visible')) {
+      running = false;
+      adventureStarted = false;
+      ctx.clearRect(0, 0, W, H);
+      var c = document.getElementById('adventure-content');
+      if (c) c.style.opacity = '0';
+      trail = [];
+      return;
+    }
+    if (!running) return;
+
+    ctx.clearRect(0, 0, W, H);
+    drawSky();
+
+    /* clouds */
+    for (var i = 0; i < clouds.length; i++) {
+      clouds[i].x += clouds[i].spd;
+      if (clouds[i].x > W + 130) clouds[i].x = -130;
+      drawCloud(clouds[i].x, clouds[i].y, clouds[i].sc);
+    }
+
+    /* plane physics */
+    if (planeSpd > 1.6) planeSpd -= 0.006;
+    planeX += planeSpd;
+    bob += 0.038;
+    planeY = H * 0.30 + Math.sin(bob) * 7;
+
+    /* trail */
+    trail.push({x: planeX - 18, y: planeY});
+    if (trail.length > 55) trail.shift();
+
+    drawTrail();
+    drawPlane(planeX, planeY);
+
+    /* reveal text when plane reaches 60% across */
+    if (!textShown && planeX > W * 0.60) {
+      textShown = true;
+      var c = document.getElementById('adventure-content');
+      if (c) c.style.opacity = '1';
+    }
+
+    /* loop plane */
+    if (planeX > W + 110) {
+      planeX = -90;
+      planeSpd = 4.5;
+      trail = [];
+      textShown = true; /* keep text visible on loop */
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+}
+
 </script>
 </body>
 </html>
