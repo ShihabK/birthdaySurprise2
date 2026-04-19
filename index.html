@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday 💜</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f3eeff;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 600px;
+    position: relative;
+  }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 2rem;
+    min-height: 540px;
+    text-align: center;
+    position: relative;
+    border-radius: 20px;
+  }
+  .screen.active { display: flex; }
+
+  /* ---- COVER ---- */
+  #cover {
+    background: linear-gradient(160deg, #f3eeff 0%, #e8d9fb 50%, #dac8f5 100%);
+    box-shadow: 0 8px 40px rgba(155,107,209,0.2);
+  }
+
+  .stars-bg {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; overflow: hidden; border-radius: 20px;
+  }
+  .star {
+    position: absolute; width: 4px; height: 4px;
+    background: #b08ee0; border-radius: 50%; opacity: 0;
+    animation: twinkle 3s infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(1.4); }
+  }
+
+  .taurus-ring {
+    width: 110px; height: 110px; border-radius: 50%;
+    background: linear-gradient(135deg, #c9a8f2, #9b6bd1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 52px; margin-bottom: 1.2rem;
+    box-shadow: 0 4px 24px rgba(155,107,209,0.4);
+    animation: float 4s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .cover-title {
+    font-size: 32px; font-weight: 600; color: #4a2980;
+    margin-bottom: 0.5rem; line-height: 1.2;
+  }
+  .cover-sub {
+    font-size: 15px; color: #7a52a8; margin-bottom: 2rem; font-style: italic;
+  }
+
+  .btn-start {
+    background: linear-gradient(135deg, #9b6bd1, #7a4abf);
+    color: #fff; border: none; padding: 14px 36px;
+    border-radius: 50px; font-size: 16px; font-weight: 500;
+    cursor: pointer; letter-spacing: 0.3px;
+    box-shadow: 0 4px 18px rgba(122,74,191,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-start:hover { transform: scale(1.04); box-shadow: 0 6px 24px rgba(122,74,191,0.5); }
+  .btn-start:active { transform: scale(0.97); }
+
+  /* ---- STORY ---- */
+  #story {
+    background: linear-gradient(160deg, #f8f4ff 0%, #ede4fb 100%);
+    box-shadow: 0 8px 40px rgba(155,107,209,0.2);
+  }
+
+  .story-step { display: none; flex-direction: column; align-items: center; }
+  .story-step.visible { display: flex; }
+
+  .story-icon { font-size: 64px; margin-bottom: 1rem; animation: popIn 0.4s ease; }
+  @keyframes popIn {
+    0% { transform: scale(0.4) rotate(-10deg); opacity: 0; }
+    70% { transform: scale(1.15) rotate(3deg); }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .story-title {
+    font-size: 22px; font-weight: 600; color: #4a2980;
+    margin-bottom: 0.7rem; line-height: 1.3;
+  }
+  .story-text {
+    font-size: 15px; color: #6b4a9a; line-height: 1.75;
+    max-width: 420px; margin-bottom: 1.8rem;
+  }
+  .story-text em { font-style: italic; color: #9b6bd1; }
+
+  .story-nav { display: flex; gap: 12px; align-items: center; }
+
+  .btn-next, .btn-prev {
+    color: #fff; border: none; padding: 10px 28px;
+    border-radius: 50px; font-size: 14px; cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    background: #9b6bd1;
+  }
+  .btn-prev { background: transparent; color: #9b6bd1; border: 1.5px solid #9b6bd1; }
+  .btn-next:hover { background: #7a4abf; }
+  .btn-prev:hover { background: #f0e6ff; }
+  .btn-next:active, .btn-prev:active { transform: scale(0.96); }
+
+  .step-dots { display: flex; gap: 6px; margin: 0 0.5rem; }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #d6b8f5; transition: background 0.2s, transform 0.2s;
+  }
+  .dot.active { background: #9b6bd1; transform: scale(1.3); }
+
+  /* ---- WISH ---- */
+  #wish {
+    background: linear-gradient(160deg, #f3eeff 0%, #dac8f5 100%);
+    box-shadow: 0 8px 40px rgba(155,107,209,0.2);
+  }
+
+  .wish-title {
+    font-size: 28px; font-weight: 600; color: #4a2980; margin-bottom: 1rem;
+  }
+  .wish-poem {
+    font-size: 16px; color: #6b4a9a; line-height: 2;
+    max-width: 440px; font-style: italic; margin-bottom: 2rem;
+    background: rgba(255,255,255,0.55); padding: 1.2rem 1.5rem;
+    border-radius: 12px; border-left: 3px solid #9b6bd1;
+    text-align: left;
+  }
+
+  .btn-celebrate {
+    background: linear-gradient(135deg, #e07ab2, #9b6bd1);
+    color: #fff; border: none; padding: 14px 40px;
+    border-radius: 50px; font-size: 16px; font-weight: 500;
+    cursor: pointer; box-shadow: 0 4px 18px rgba(155,107,209,0.45);
+    transition: transform 0.15s; animation: pulse-btn 2s infinite;
+  }
+  .btn-celebrate:hover { transform: scale(1.05); }
+  .btn-celebrate:active { transform: scale(0.96); }
+  @keyframes pulse-btn {
+    0%, 100% { box-shadow: 0 4px 18px rgba(155,107,209,0.45); }
+    50% { box-shadow: 0 6px 28px rgba(155,107,209,0.7); }
+  }
+
+  /* ---- CELEBRATE ---- */
+  #celebrate {
+    background: linear-gradient(160deg, #f3eeff 0%, #dac8f5 50%, #f9e6ef 100%);
+    box-shadow: 0 8px 40px rgba(155,107,209,0.25);
+    overflow: hidden;
+  }
+
+  #confetti-canvas {
+    position: absolute; top: 0; left: 0;
+    pointer-events: none; width: 100%; height: 100%;
+  }
+
+  .cake-big { font-size: 80px; margin-bottom: 1rem; animation: bounceIn 0.6s ease; position: relative; z-index: 2; }
+  @keyframes bounceIn {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+
+  .celebrate-title {
+    font-size: 34px; font-weight: 600; color: #4a2980;
+    margin-bottom: 0.5rem; z-index: 2; position: relative;
+  }
+  .celebrate-sub {
+    font-size: 15px; color: #7a52a8; margin-bottom: 1.5rem;
+    z-index: 2; position: relative; max-width: 380px; line-height: 1.6;
+  }
+
+  .traits-grid {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    max-width: 480px; margin-bottom: 1.5rem;
+    z-index: 2; position: relative;
+  }
+  .trait-chip {
+    background: rgba(255,255,255,0.75);
+    color: #6b3faa; border: 1px solid #c8a0f0;
+    padding: 5px 14px; border-radius: 50px;
+    font-size: 13px; font-weight: 500;
+    animation: chipFly 0.5s ease both;
+  }
+  @keyframes chipFly {
+    from { opacity: 0; transform: translateY(20px) scale(0.8); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .btn-replay {
+    background: transparent; color: #9b6bd1;
+    border: 1.5px solid #9b6bd1; padding: 10px 28px;
+    border-radius: 50px; font-size: 14px; cursor: pointer;
+    z-index: 2; position: relative; transition: background 0.15s;
+  }
+  .btn-replay:hover { background: #f0e6ff; }
+
+  /* Mobile tweaks */
+  @media (max-width: 480px) {
+    .cover-title { font-size: 26px; }
+    .celebrate-title { font-size: 26px; }
+    .story-title { font-size: 19px; }
+    .wish-poem { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- SCREEN 1: COVER -->
+  <div class="screen active" id="cover">
+    <div class="stars-bg" id="starsContainer"></div>
+    <div class="taurus-ring">♉</div>
+    <h1 class="cover-title">Happy Birthday,<br>my love 💜</h1>
+    <p class="cover-sub">April 21st · Taurus season · Your special day</p>
+    <button class="btn-start" onclick="startJourney()">Open your gift ✨</button>
+  </div>
+
+  <!-- SCREEN 2: STORY -->
+  <div class="screen" id="story">
+    <div class="story-step visible" id="step0">
+      <div class="story-icon">🌸</div>
+      <h2 class="story-title">Happy birthday, Taurus queen 👑</h2>
+      <p class="story-text">Born under the stars of <em>April 21st</em>, you carry the warmth of spring in everything you do. Stubborn? Maybe a little. A force of nature? Absolutely. 🐂</p>
+    </div>
+    <div class="story-step" id="step1">
+      <div class="story-icon">🧋</div>
+      <h2 class="story-title">Your order, as always</h2>
+      <p class="story-text">A large <em>mango milk boba</em> — or taro if the vibe calls for it. Maybe brown sugar when it's that kind of day. And always, <em>always</em>, a hot chocolate somewhere in the mix. ☕</p>
+    </div>
+    <div class="story-step" id="step2">
+      <div class="story-icon">🍰</div>
+      <h2 class="story-title">No chocolate, please</h2>
+      <p class="story-text">The birthday cake must pass the test: <em>cheesecake</em>, tres leches, or something gloriously fruity. You know what you like, and you have exquisite taste. (No chocolate. Final answer.) 🙅</p>
+    </div>
+    <div class="story-step" id="step3">
+      <div class="story-icon">👻</div>
+      <h2 class="story-title">Stranger Things obsessed</h2>
+      <p class="story-text">You'll watch horror in the dark without flinching, shout at the screen when Eleven uses her powers, and <em>still</em> be too scared to walk to the kitchen alone after. Perfectly you. 🔦</p>
+    </div>
+    <div class="story-step" id="step4">
+      <div class="story-icon">✈️</div>
+      <h2 class="story-title">Always chasing the next adventure</h2>
+      <p class="story-text">Camera ready, heart open, bags (overpacked) by the door. You don't just go on trips — you <em>collect moments</em>. Every photo you take is proof that you know how to truly live. 🌍</p>
+    </div>
+    <div class="story-step" id="step5">
+      <div class="story-icon">🦁</div>
+      <h2 class="story-title">The smallest big personality</h2>
+      <p class="story-text">You insist you can do everything yourself. You throw the <em>most theatrical tantrums</em>. Your long hair flies when you're dramatic (which is often). And yet — you're the most lovable little kiddo in the world. 💜</p>
+    </div>
+
+    <div class="story-nav">
+      <button class="btn-prev" id="prevBtn" onclick="prevStep()" style="display:none">← Back</button>
+      <div class="step-dots" id="stepDots"></div>
+      <button class="btn-next" id="nextBtn" onclick="nextStep()">Next →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: WISH -->
+  <div class="screen" id="wish">
+    <h2 class="wish-title">A little note, from me 💌</h2>
+    <div class="wish-poem">
+      You laugh so loud the room remembers,<br>
+      you cry so hard the stars lean in.<br>
+      You're stubborn like the tide in November,<br>
+      and soft like lavender in the wind.<br><br>
+      You're the warmth in every ordinary morning,<br>
+      the reason every photo looks like art.<br>
+      Happy birthday, love — keep being gloriously,<br>
+      beautifully, dramatically, wonderfully <em>you</em>. 💜
+    </div>
+    <button class="btn-celebrate" onclick="showCelebrate()">🎉 Let's celebrate!</button>
+  </div>
+
+  <!-- SCREEN 4: CELEBRATE -->
+  <div class="screen" id="celebrate">
+    <canvas id="confetti-canvas"></canvas>
+    <div class="cake-big">🎂</div>
+    <h2 class="celebrate-title">Happy Birthday! 🎉</h2>
+    <p class="celebrate-sub">Here's to mango boba, lavender skies, long hair, big laughs, horror nights, and every adventure still to come with you.</p>
+    <div class="traits-grid" id="traitsGrid"></div>
+    <button class="btn-replay" onclick="replay()">↺ From the beginning</button>
+  </div>
+
+</div>
+
+<script>
+  const totalSteps = 6;
+  let currentStep = 0;
+
+  function initStars() {
+    const c = document.getElementById('starsContainer');
+    for (let i = 0; i < 24; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.top = Math.random() * 100 + '%';
+      s.style.animationDelay = (Math.random() * 3) + 's';
+      s.style.animationDuration = (2 + Math.random() * 2) + 's';
+      c.appendChild(s);
+    }
+  }
+
+  function initDots() {
+    const dotsEl = document.getElementById('stepDots');
+    dotsEl.innerHTML = '';
+    for (let i = 0; i < totalSteps; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      dotsEl.appendChild(d);
+    }
+  }
+
+  function startJourney() {
+    switchScreen('cover', 'story');
+    initDots();
+  }
+
+  function switchScreen(fromId, toId) {
+    document.getElementById(fromId).classList.remove('active');
+    document.getElementById(toId).classList.add('active');
+  }
+
+  function updateStory() {
+    for (let i = 0; i < totalSteps; i++) {
+      document.getElementById('step' + i).classList.toggle('visible', i === currentStep);
+    }
+    document.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('active', i === currentStep);
+    });
+    document.getElementById('prevBtn').style.display = currentStep === 0 ? 'none' : 'inline-block';
+    document.getElementById('nextBtn').textContent = currentStep === totalSteps - 1 ? 'Finish ✨' : 'Next →';
+  }
+
+  function nextStep() {
+    if (currentStep < totalSteps - 1) {
+      currentStep++;
+      updateStory();
+    } else {
+      switchScreen('story', 'wish');
+    }
+  }
+
+  function prevStep() {
+    if (currentStep > 0) {
+      currentStep--;
+      updateStory();
+    }
+  }
+
+  function showCelebrate() {
+    switchScreen('wish', 'celebrate');
+    setTimeout(() => {
+      launchConfetti();
+      animateTraits();
+    }, 100);
+  }
+
+  const traits = [
+    '💜 Lavender soul', '♉ Taurus energy', '🧋 Boba lover',
+    '🍰 Cake connoisseur', '👻 Horror fan', '📷 Moment collector',
+    '✈️ Adventure seeker', '🌸 Jolly & emotional', '💪 "I can do it myself"',
+    '💃 Drama queen', '🌊 Long hair don\'t care', '☕ Hot choc forever'
+  ];
+
+  function animateTraits() {
+    const grid = document.getElementById('traitsGrid');
+    grid.innerHTML = '';
+    traits.forEach((t, i) => {
+      const chip = document.createElement('div');
+      chip.className = 'trait-chip';
+      chip.textContent = t;
+      chip.style.animationDelay = (i * 0.07) + 's';
+      grid.appendChild(chip);
+    });
+  }
+
+  function launchConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    const colors = ['#9b6bd1','#c8a0f0','#e07ab2','#f5c2e0','#f9e6ef','#dac8f5','#fff'];
+    const pieces = [];
+    for (let i = 0; i < 130; i++) {
+      pieces.push({
+        x: Math.random() * canvas.width,
+        y: -10 - Math.random() * 200,
+        w: 6 + Math.random() * 8, h: 3 + Math.random() * 5,
+        rot: Math.random() * Math.PI * 2,
+        rotV: (Math.random() - 0.5) * 0.15,
+        vy: 2 + Math.random() * 3.5,
+        vx: (Math.random() - 0.5) * 2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+    let frame = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      let any = false;
+      pieces.forEach(p => {
+        if (p.y > canvas.height + 20) return;
+        any = true;
+        p.y += p.vy; p.x += p.vx; p.rot += p.rotV; p.vy += 0.03;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.min(1, (canvas.height - p.y) / 120);
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+      });
+      if (any && frame < 300) { frame++; requestAnimationFrame(draw); }
+    }
+    draw();
+  }
+
+  function replay() {
+    currentStep = 0;
+    switchScreen('celebrate', 'cover');
+  }
+
+  initStars();
+</script>
+</body>
+</html>
