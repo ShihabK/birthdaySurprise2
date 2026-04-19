@@ -76,13 +76,17 @@
   .story-step { display: none; flex-direction: column; align-items: center; width: 100%; }
   .story-step.visible { display: flex; }
 
-  /* Step 0: constellation bg */
-  #step0 { position: relative; }
+  /* Step 0: constellation bg — fills the whole story card */
+  #step0 { position: relative; flex: 1; width: 100%; min-height: 440px; }
   #constellation-canvas {
     position: absolute; top: 0; left: 0; width: 100%; height: 100%;
     pointer-events: none;
   }
-  #step0 .story-content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+  #step0 .story-content {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; align-items: center;
+    opacity: 0; transition: opacity 1.6s ease;
+  }
 
   /* Step 1: boba pearls */
   #step1 { position: relative; min-height: 320px; }
@@ -314,9 +318,11 @@ function initDots() {
 }
 
 function startJourney() {
+  currentStep = 0;
   switchScreen('cover', 'story');
   initDots();
-  setTimeout(() => startConstellation(), 300);
+  updateStory();
+  setTimeout(() => startConstellation(), 400);
 }
 
 function switchScreen(fromId, toId) {
@@ -332,8 +338,8 @@ function updateStory() {
   document.getElementById('prevBtn').style.display = currentStep === 0 ? 'none' : 'inline-block';
   document.getElementById('nextBtn').textContent = currentStep === totalSteps - 1 ? 'Finish ✨' : 'Next →';
 
-  if (currentStep === 0 && !constellationStarted) {
-    setTimeout(() => startConstellation(), 200);
+  if (currentStep === 0) {
+    setTimeout(function() { startConstellation(); }, 200);
   }
   if (currentStep === 1) {
     setTimeout(() => startBoba(), 200);
@@ -354,147 +360,172 @@ function prevStep() {
 function startConstellation() {
   if (constellationStarted) return;
   constellationStarted = true;
-  const canvas = document.getElementById('constellation-canvas');
-  const container = document.getElementById('step0');
-  canvas.width = container.offsetWidth || 560;
-  canvas.height = container.offsetHeight || 340;
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height;
 
-  // Background: deep navy
-  ctx.fillStyle = '#0d0820';
-  ctx.fillRect(0, 0, W, H);
+  var canvas = document.getElementById('constellation-canvas');
+  var step0  = document.getElementById('step0');
+  var W = step0.offsetWidth  || 540;
+  var H = step0.offsetHeight || 460;
+  canvas.width  = W;
+  canvas.height = H;
+  var ctx = canvas.getContext('2d');
 
-  // Background stars
-  const bgStars = [];
-  for (let i = 0; i < 120; i++) {
-    bgStars.push({ x: Math.random()*W, y: Math.random()*H, r: Math.random()*1.4+0.3, a: Math.random(), phase: Math.random()*Math.PI*2 });
+  // --- background stars ---
+  var bgStars = [];
+  for (var i = 0; i < 130; i++) {
+    bgStars.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.5 + 0.3,
+      a: Math.random() * 0.7 + 0.2,
+      phase: Math.random() * Math.PI * 2
+    });
   }
 
-  // Taurus constellation stars (normalized 0-1, will scale to canvas)
-  // Based on real Taurus positions — Lambda is leftmost, Aldebaran is the bright eye
-  const starsData = [
-    { nx: 0.13, ny: 0.62, r: 2.5, name: 'λ', color: '#fff' },       // Lambda
-    { nx: 0.22, ny: 0.56, r: 2.0, name: 'ξ',  color: '#fff' },      // Xi
-    { nx: 0.30, ny: 0.50, r: 2.2, name: 'ν',  color: '#fff' },      // Nu
-    { nx: 0.34, ny: 0.56, r: 2.8, name: 'ε',  color: '#e8e8ff' },   // Epsilon Tau (Hyades)
-    { nx: 0.36, ny: 0.44, r: 2.8, name: 'γ',  color: '#e8e8ff' },   // Gamma Tau (Hyades)
-    { nx: 0.42, ny: 0.50, r: 3.0, name: 'δ¹', color: '#e8e8ff' },   // Delta1 (Hyades)
-    { nx: 0.44, ny: 0.60, r: 3.0, name: 'θ¹', color: '#e8e8ff' },   // Theta1 (Hyades)
-    { nx: 0.52, ny: 0.54, r: 6.5, name: 'α',  color: '#ffaa44', aldebaran: true }, // Aldebaran – bright orange eye
-    { nx: 0.72, ny: 0.20, r: 4.0, name: 'β',  color: '#ccd8ff' },   // Elnath – north horn tip
-    { nx: 0.70, ny: 0.82, r: 3.2, name: 'ζ',  color: '#ccd8ff' },   // Zeta – south horn tip
+  // --- Taurus stars (positions derived from official NSF/NOIRLab chart) ---
+  // Diagonal: β Elnath (top-left) + λ (left) → Hyades chain → Aldebaran (right)
+  // Then Aldebaran → ζ → bottom star
+  var starsData = [
+    { nx:0.172, ny:0.060, r:8,  name:'β', color:'#ffcc66' },           // Elnath – top-left horn
+    { nx:0.060, ny:0.306, r:7,  name:'λ', color:'#ffcc66' },           // Lambda – left
+    { nx:0.297, ny:0.419, r:7,  name:'',  color:'#ffcc66' },           // Hyades 1
+    { nx:0.463, ny:0.471, r:7,  name:'',  color:'#ffcc66' },           // Hyades 2
+    { nx:0.547, ny:0.504, r:7,  name:'',  color:'#ffcc66' },           // Hyades 3
+    { nx:0.642, ny:0.561, r:7,  name:'',  color:'#ffcc66' },           // Hyades 4
+    { nx:0.914, ny:0.635, r:13, name:'α', color:'#ff9922', aldebaran:true }, // Aldebaran – bright eye
+    { nx:0.808, ny:0.778, r:8,  name:'ζ', color:'#ffcc66' },           // Zeta – down-left branch
+    { nx:0.940, ny:0.940, r:7,  name:'',  color:'#ffcc66' }            // Bottom star
   ];
 
-  // Scale star positions
-  const stars = starsData.map(s => ({ ...s, x: s.nx * W, y: s.ny * H }));
+  var stars = starsData.map(function(s) {
+    return { x: s.nx * W, y: s.ny * H, r: s.r, name: s.name,
+             color: s.color, aldebaran: s.aldebaran || false };
+  });
 
-  // Constellation lines [from_idx, to_idx]
-  const lines = [
-    [0,2],[2,3],[3,6],[6,7],   // lower jaw: Lambda → Nu → Epsilon → Theta1 → Aldebaran
-    [2,4],[4,5],[5,7],          // upper jaw: Nu → Gamma → Delta1 → Aldebaran
-    [7,8],                      // north horn: Aldebaran → Elnath
-    [6,9],                      // south horn: Theta1 → Zeta
+  // Lines matching reference image exactly
+  var lines = [
+    [0,2],               // β → Hyades1 (long diagonal from top-left)
+    [1,2],               // λ → Hyades1 (second arm from left)
+    [2,3],[3,4],[4,5],[5,6], // Hyades chain → Aldebaran
+    [6,7],               // Aldebaran → ζ (first branch)
+    [6,8]                // Aldebaran → bottom star (second branch — fork, not chain)
   ];
 
-  let lineProgress = 0; // 0..lines.length (float)
-  let phase = 0; // 'bgfade' | 'lines' | 'pulse' | 'done'
-  let bgAlpha = 0;
-  let pulseT = 0;
-  let frame = 0;
+  // --- state ---
+  var phase     = 'bgfade';  // 'bgfade' → 'lines' → 'pulse'
+  var bgAlpha   = 0;
+  var lineProgress = 0;
+  var pulseT    = 0;
+  var textShown = false;
+  var running   = true;
 
   function drawBgStars(t) {
-    bgStars.forEach(s => {
-      const twinkle = 0.4 + 0.6 * Math.sin(s.phase + t * 0.001);
-      ctx.globalAlpha = s.a * twinkle * bgAlpha;
+    for (var i = 0; i < bgStars.length; i++) {
+      var s = bgStars[i];
+      var tw = 0.4 + 0.6 * Math.sin(s.phase + t * 0.0007);
+      ctx.globalAlpha = s.a * tw * bgAlpha;
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
-    });
+    }
     ctx.globalAlpha = 1;
   }
 
-  function drawLine(fromS, toS, progress) {
-    const lx = fromS.x + (toS.x - fromS.x) * progress;
-    const ly = fromS.y + (toS.y - fromS.y) * progress;
+  function drawLine(a, b, frac) {
     ctx.beginPath();
-    ctx.moveTo(fromS.x, fromS.y);
-    ctx.lineTo(lx, ly);
-    ctx.strokeStyle = 'rgba(200,160,255,0.55)';
-    ctx.lineWidth = 1.2;
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(a.x + (b.x - a.x) * frac, a.y + (b.y - a.y) * frac);
+    ctx.strokeStyle = 'rgba(255,200,80,0.75)';
+    ctx.lineWidth = 2;
     ctx.stroke();
   }
 
-  function drawStar(s, glowMult) {
-    const gm = glowMult || 1;
+  function drawStar(s, gm) {
     if (s.aldebaran) {
-      // Glow for Aldebaran
-      const grad = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 4 * gm);
-      grad.addColorStop(0, 'rgba(255,170,68,0.9)');
-      grad.addColorStop(0.4, 'rgba(255,140,30,0.4)');
-      grad.addColorStop(1, 'rgba(255,120,0,0)');
-      ctx.fillStyle = grad;
+      var g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 5 * gm);
+      g.addColorStop(0,   'rgba(255,160,40,0.95)');
+      g.addColorStop(0.35,'rgba(255,130,20,0.40)');
+      g.addColorStop(1,   'rgba(255,100,0,0)');
+      ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r * 4 * gm, 0, Math.PI*2);
+      ctx.arc(s.x, s.y, s.r * 5 * gm, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.fillStyle = s.color;
     ctx.beginPath();
-    ctx.arc(s.x, s.y, s.r * gm, 0, Math.PI*2);
+    ctx.arc(s.x, s.y, s.r * gm, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  function drawLabel(s) {
-    ctx.fillStyle = 'rgba(220,180,255,0.6)';
-    ctx.font = '10px sans-serif';
-    ctx.fillText(s.name, s.x + s.r + 3, s.y - s.r - 2);
+  function revealText() {
+    if (textShown) return;
+    textShown = true;
+    var el = document.querySelector('#step0 .story-content');
+    if (el) el.style.opacity = '1';
   }
 
   function tick(t) {
-    frame++;
+    // Stop & clean up when navigating away from step0
+    if (!document.getElementById('step0').classList.contains('visible')) {
+      running = false;
+      constellationStarted = false;
+      ctx.clearRect(0, 0, W, H);
+      // hide text again so it re-animates on return
+      var el = document.querySelector('#step0 .story-content');
+      if (el) el.style.opacity = '0';
+      textShown = false;
+      return;
+    }
+    if (!running) return;
+
+    // Clear and fill background
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#0d0820';
+    ctx.fillStyle = '#0c0820';
     ctx.fillRect(0, 0, W, H);
 
     if (phase === 'bgfade') {
-      bgAlpha = Math.min(1, bgAlpha + 0.02);
+      bgAlpha = Math.min(1, bgAlpha + 0.020);
       drawBgStars(t);
       if (bgAlpha >= 1) phase = 'lines';
+
     } else if (phase === 'lines') {
       drawBgStars(t);
-      // Draw completed lines
-      for (let i = 0; i < Math.floor(lineProgress) && i < lines.length; i++) {
+      var done = Math.floor(lineProgress);
+      // draw all completed lines
+      for (var i = 0; i < done && i < lines.length; i++) {
         drawLine(stars[lines[i][0]], stars[lines[i][1]], 1);
       }
-      // Draw current line in progress
-      const cur = Math.floor(lineProgress);
-      if (cur < lines.length) {
-        const frac = lineProgress - cur;
-        drawLine(stars[lines[cur][0]], stars[lines[cur][1]], frac);
-        lineProgress += 0.025;
+      // draw current line animating in
+      if (done < lines.length) {
+        drawLine(stars[lines[done][0]], stars[lines[done][1]], lineProgress - done);
+        lineProgress += 0.045;
       }
-      // Draw stars for completed segments
-      const connectedSet = new Set();
-      for (let i = 0; i <= Math.floor(lineProgress) && i < lines.length; i++) {
-        connectedSet.add(lines[i][0]);
-        connectedSet.add(lines[i][1]);
+      // light up stars that have been reached
+      var lit = {};
+      for (var i = 0; i <= done && i < lines.length; i++) {
+        lit[lines[i][0]] = true;
+        lit[lines[i][1]] = true;
       }
-      connectedSet.forEach(idx => {
-        drawStar(stars[idx], 1);
-        drawLabel(stars[idx]);
-      });
-      if (lineProgress >= lines.length) phase = 'pulse';
+      for (var idx in lit) drawStar(stars[parseInt(idx)], 1);
+
+      if (lineProgress >= lines.length) {
+        phase = 'pulse';
+        revealText();
+      }
+
     } else if (phase === 'pulse') {
       drawBgStars(t);
-      lines.forEach(([a,b]) => drawLine(stars[a], stars[b], 1));
-      const gm = 1 + 0.25 * Math.sin(pulseT);
-      stars.forEach(s => { drawStar(s, gm); drawLabel(s); });
-      pulseT += 0.06;
+      for (var i = 0; i < lines.length; i++) {
+        drawLine(stars[lines[i][0]], stars[lines[i][1]], 1);
+      }
+      var gm = 1 + 0.18 * Math.sin(pulseT);
+      for (var i = 0; i < stars.length; i++) drawStar(stars[i], gm);
+      pulseT += 0.045;
     }
 
     requestAnimationFrame(tick);
   }
+
   requestAnimationFrame(tick);
 }
 
@@ -655,7 +686,12 @@ function launchConfetti() {
   draw();
 }
 
-function replay() { currentStep=0; switchScreen('celebrate','cover'); constellationStarted=false; bobaStarted=false; }
+function replay() {
+  currentStep = 0;
+  constellationStarted = false;
+  bobaStarted = false;
+  switchScreen('celebrate', 'cover');
+}
 
 initStars();
 </script>
